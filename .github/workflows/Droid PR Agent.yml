@@ -1,0 +1,45 @@
+name: Droid Worker Agent
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  droid-worker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      checks: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure Droid BYOK settings
+        run: |
+          mkdir -p ~/.factory
+          cat << 'EOF' > ~/.factory/settings.json
+          {
+            "customModels": [
+              {
+                "model": "claude-sonnet-4-5-20250929",
+                "displayName": "Claude (BYOK)",
+                "baseUrl": "https://api.anthropic.com",
+                "apiKey": "${ANTHROPIC_API_KEY}",
+                "provider": "anthropic"
+              }
+            ]
+          }
+          EOF
+
+      - name: Run Factory Droid
+        uses: Factory-AI/droid-action@v1
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Include FACTORY_API_KEY if required by your Factory setup:
+          # FACTORY_API_KEY: ${{ secrets.FACTORY_API_KEY }}
