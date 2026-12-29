@@ -1,0 +1,12 @@
+{
+  "customModels": [
+    {
+      "model": "claude-sonnet-4-5-20250929",
+      "displayName": "Claude (BYOK)",
+      "baseUrl": "https://api.anthropic.com",
+      "apiKey": "${ANTHROPIC_API_KEY}",
+      "provider": "anthropic",
+      "maxOutputTokens": 8192
+    }
+  ]
+}
