@@ -20,26 +20,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure Droid BYOK settings
+      - name: Install Factory Droid CLI
+        run: curl -fsSL https://app.factory.ai/cli | sh
+
+      - name: Load BYOK settings.json
         run: |
           mkdir -p ~/.factory
-          cat << 'EOF' > ~/.factory/settings.json
-          {
-            "customModels": [
-              {
-                "model": "claude-sonnet-4-5-20250929",
-                "displayName": "Claude (BYOK)",
-                "baseUrl": "https://api.anthropic.com",
-                "apiKey": "${ANTHROPIC_API_KEY}",
-                "provider": "anthropic"
-              }
-            ]
-          }
-          EOF
+          cp .factory/settings.json ~/.factory/settings.json
 
-      - name: Run Factory Droid
-        uses: Factory-AI/droid-action@v1
+      - name: Run Droid Exec with BYOK Claude
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # Include FACTORY_API_KEY if required by your Factory setup:
-          # FACTORY_API_KEY: ${{ secrets.FACTORY_API_KEY }}
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          droid exec -m “custom:Claude-(BYOK)-0” "Inspect the failing tests or PR changes and fix any issues."
